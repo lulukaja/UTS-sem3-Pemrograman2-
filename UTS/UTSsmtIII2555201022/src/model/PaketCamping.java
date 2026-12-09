@@ -9,40 +9,29 @@ import Interface.LayananBongkarPasang;
  *
  * @author LULUK
  */
-public class PaketCamping extends LayananCamp implements LayananBongkarPasang{
+import Interface.LayananBongkarPasang;
+
+public class PaketCamping extends LayananCamp implements LayananBongkarPasang {
     private int kapasitasOrang;
     private String fasilitas;
 
-    public PaketCamping(String kode, String namaLayanan, double hargaPerMalam, int stok, int kapasitasOrang, String fasilitas) {
-        super(kode, namaLayanan, hargaPerMalam, stok);
+    public PaketCamping(String kode, String namaLayanan, double hargaPerMalam, int totalStokFisik, int kapasitasOrang, String fasilitas) {
+        super(kode, namaLayanan, hargaPerMalam, totalStokFisik);
         this.kapasitasOrang = kapasitasOrang;
         this.fasilitas = fasilitas;
     }
 
+    public int getKapasitasOrang() { return kapasitasOrang; }
+    public String getFasilitas() { return fasilitas; }
+
     @Override
     public void jadwalBongkarPasang() {
-        System.out.println("     -> [Fasilitas Paket] Termasuk layanan bongkar pasang tenda oleh kru basecamp.");
+        System.out.println("     -> [Info Paket] Muat " + kapasitasOrang + " orang | Sudah termasuk bongkar pasang.");
     }
 
     @Override
-    public double hitungBiaya(int lamaMalam, int jumlahUnit, int jumlahOrang) {
-        double biayaDasar = getHargaPerMalam() * jumlahUnit * lamaMalam;
-        int totalKapasitas = kapasitasOrang * jumlahUnit;
-        int kelebihanOrang = jumlahOrang - totalKapasitas;
-        double biayaTambahanOrang = 0;
-        
-        if (kelebihanOrang > 0) {
-            biayaTambahanOrang = kelebihanOrang * 15000 * lamaMalam;
-        }
-        
-        return biayaDasar + biayaTambahanOrang;
-    }
-
-    @Override
-    public void tampilkanDetail() {
-        String namaRapi = buatSpasi(getNamaLayanan() + " (Maks " + kapasitasOrang + " Org)", 30);
-        String hargaRapi = buatSpasi("Rp " + (int)getHargaPerMalam() + "/mlm", 15);
-        System.out.println("[PAKET]  " + namaRapi + "| " + hargaRapi + "| Stok: " + getStok());
-        System.out.println("             Isi: " + fasilitas);
+    public double hitungBiaya(int lamaMalam, int jumlahUnit) {
+        double biayaPasang = 10000 * jumlahUnit;
+        return (getHargaPerMalam() * jumlahUnit * lamaMalam) + biayaPasang;
     }
 }

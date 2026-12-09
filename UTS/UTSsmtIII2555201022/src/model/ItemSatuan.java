@@ -8,23 +8,18 @@ package model;
  *
  * @author LULUK
  */
-public class ItemSatuan extends LayananCamp{
-     private String satuan;
+public class ItemSatuan extends LayananCamp {
+    private String satuan;
 
-    public ItemSatuan(String kode, String namaLayanan, double hargaPerMalam, int stok, String satuan) {
-        super(kode, namaLayanan, hargaPerMalam, stok);
+    public ItemSatuan(String kode, String namaLayanan, double hargaPerMalam, int totalStokFisik, String satuan) {
+        super(kode, namaLayanan, hargaPerMalam, totalStokFisik);
         this.satuan = satuan;
     }
 
-    @Override
-    public double hitungBiaya(int lamaMalam, int jumlahUnit, int jumlahOrang) {
-        return getHargaPerMalam() * jumlahUnit * lamaMalam;
-    }
+    public String getSatuan() { return satuan; }
 
     @Override
-    public void tampilkanDetail() {
-        String namaRapi = buatSpasi(getNamaLayanan() + " (Per " + satuan + ")", 30);
-        String hargaRapi = buatSpasi("Rp " + (int)getHargaPerMalam() + "/mlm", 15);
-        System.out.println("[SATUAN] " + namaRapi + "| " + hargaRapi + "| Stok: " + getStok());
+    public double hitungBiaya(int lamaMalam, int jumlahUnit) {
+        return getHargaPerMalam() * jumlahUnit * lamaMalam;
     }
 }

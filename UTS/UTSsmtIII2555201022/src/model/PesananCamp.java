@@ -4,34 +4,40 @@
  */
 package model;
 
-import Interface.LayananBongkarPasang;
-import java.util.ArrayList;
-
 /**
  *
  * @author LULUK
  */
+import Interface.LayananBongkarPasang;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+
 public class PesananCamp {
-     private String idPesanan;
+    private String idPesanan;
     private String namaPenyewa;
     private String noIdentitas;
-    private String hariCheckIn;
-    private String tanggalCheckIn;
+    private String noHpPenyewa;
+    private LocalDate tglReservasi;
+    private LocalDate tglCheckIn;
+    private LocalDate tglCheckOut;
     private int lamaMalam;
-    private int jumlahOrang;
     private ArrayList<LayananCamp> itemDipilih;
     private ArrayList<Integer> jumlahDipilih;
     private double totalBayar;
 
-    public PesananCamp(String idPesanan, String namaPenyewa, String noIdentitas, String hariCheckIn, String tanggalCheckIn,
-                       int lamaMalam, int jumlahOrang, ArrayList<LayananCamp> itemDipilih, ArrayList<Integer> jumlahDipilih) {
+    public static final DateTimeFormatter FORMAT_TGL = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    public PesananCamp(String idPesanan, String namaPenyewa, String noIdentitas, String noHpPenyewa, LocalDate tglCheckIn,
+                       int lamaMalam, ArrayList<LayananCamp> itemDipilih, ArrayList<Integer> jumlahDipilih) {
         this.idPesanan = idPesanan;
         this.namaPenyewa = namaPenyewa;
         this.noIdentitas = noIdentitas;
-        this.hariCheckIn = hariCheckIn;
-        this.tanggalCheckIn = tanggalCheckIn;
+        this.noHpPenyewa = noHpPenyewa;
+        this.tglReservasi = LocalDate.now();
+        this.tglCheckIn = tglCheckIn;
         this.lamaMalam = lamaMalam;
-        this.jumlahOrang = jumlahOrang;
+        this.tglCheckOut = tglCheckIn.plusDays(lamaMalam);
         this.itemDipilih = itemDipilih;
         this.jumlahDipilih = jumlahDipilih;
         this.totalBayar = hitungGrandTotal();
@@ -40,20 +46,35 @@ public class PesananCamp {
     private double hitungGrandTotal() {
         double total = 0;
         for (int i = 0; i < itemDipilih.size(); i++) {
-            total += itemDipilih.get(i).hitungBiaya(lamaMalam, jumlahDipilih.get(i), jumlahOrang);
+            total += itemDipilih.get(i).hitungBiaya(lamaMalam, jumlahDipilih.get(i));
         }
         return total;
     }
 
-    public String getIdPesanan() { return idPesanan; }
+    public boolean isBentrokTanggal(LocalDate cariCheckIn, LocalDate cariCheckOut) {
+        return this.tglCheckIn.isBefore(cariCheckOut) && this.tglCheckOut.isAfter(cariCheckIn);
+    }
+
+    public int getJumlahUnitDipesan(LayananCamp target) {
+        int total = 0;
+        for (int i = 0; i < itemDipilih.size(); i++) {
+            if (itemDipilih.get(i).getKode().equals(target.getKode())) {
+                total += jumlahDipilih.get(i);
+            }
+        }
+        return total;
+    }
+
+    public LocalDate getTglCheckIn() { return tglCheckIn; }
+    public LocalDate getTglCheckOut() { return tglCheckOut; }
 
     public void cetakNota() {
-        boolean adaPaket = false;
         System.out.println("\n======================================================================");
-        System.out.println("                    NOTA PENYEWAAN SINE CAMP OUTDOOR                  ");
+        System.out.println("                    NOTA RESERVASI PERALATAN CAMPING                  ");
         System.out.println("======================================================================");
-        System.out.println("No. Nota : " + LayananCamp.buatSpasi(idPesanan, 25) + "Check-in : " + hariCheckIn + ", " + tanggalCheckIn);
-        System.out.println("Penyewa  : " + LayananCamp.buatSpasi(namaPenyewa + " (" + noIdentitas + ")", 25) + "Durasi   : " + lamaMalam + " Malam (" + jumlahOrang + " Org)");
+        System.out.println("No. Nota : " + LayananCamp.buatSpasi(idPesanan, 24) + "Tgl Reservasi : " + KalenderHelper.getNamaHariIndo(tglReservasi) + ", " + tglReservasi.format(FORMAT_TGL));
+        System.out.println("Penyewa  : " + LayananCamp.buatSpasi(namaPenyewa, 24) + "No. KTP/NIK   : " + noIdentitas);
+        System.out.println("No. HP   : " + LayananCamp.buatSpasi(noHpPenyewa, 24) + "Durasi        : " + lamaMalam + " Malam");
         System.out.println("----------------------------------------------------------------------");
         System.out.println("No.  Nama Layanan                  Qty      Durasi         Subtotal   ");
         System.out.println("----------------------------------------------------------------------");
@@ -61,34 +82,31 @@ public class PesananCamp {
         for (int i = 0; i < itemDipilih.size(); i++) {
             LayananCamp item = itemDipilih.get(i);
             int qty = jumlahDipilih.get(i);
-            double subtotal = item.hitungBiaya(lamaMalam, qty, jumlahOrang);
+            double subtotal = item.hitungBiaya(lamaMalam, qty);
 
-            String noRapi = LayananCamp.buatSpasi((i + 1) + ".", 5);
-            String namaRapi = LayananCamp.buatSpasi(item.getNamaLayanan(), 30);
-            String qtyRapi = LayananCamp.buatSpasi(qty + " unit", 9);
-            String durasiRapi = LayananCamp.buatSpasi(lamaMalam + " malam", 15);
-
-            System.out.println(noRapi + namaRapi + qtyRapi + durasiRapi + "Rp " + (int)subtotal);
+            System.out.println(LayananCamp.buatSpasi((i + 1) + ".", 5) +
+                               LayananCamp.buatSpasi(item.getNamaLayanan(), 30) +
+                               LayananCamp.buatSpasi(qty + " unit", 9) +
+                               LayananCamp.buatSpasi(lamaMalam + " malam", 15) +
+                               "Rp " + (int) subtotal);
 
             if (item instanceof LayananBongkarPasang) {
                 ((LayananBongkarPasang) item).jadwalBongkarPasang();
-                adaPaket = true;
             }
         }
 
         System.out.println("----------------------------------------------------------------------");
-        System.out.println(LayananCamp.buatSpasi("TOTAL PEMBAYARAN", 59) + "Rp " + (int)totalBayar);
+        System.out.println(LayananCamp.buatSpasi("TOTAL PEMBAYARAN", 59) + "Rp " + (int) totalBayar);
         System.out.println("======================================================================");
-        System.out.println("Check-in: Maks 14.00 WIB | Check-out: Maks 12.00 WIB");
-        if (!adaPaket) {
-            System.out.println("*Catatan: Anda hanya menyewa item satuan.");
-        }
+        System.out.println("Jadwal Check-in  : " + KalenderHelper.getNamaHariIndo(tglCheckIn) + ", " + tglCheckIn.format(FORMAT_TGL) + " mulai pukul 14.00 WIB (Jam 2 Siang).");
+        System.out.println("Jadwal Check-out : " + KalenderHelper.getNamaHariIndo(tglCheckOut) + ", " + tglCheckOut.format(FORMAT_TGL) + " maksimal pukul 12.00 WIB.");
+        System.out.println("Info / No. Admin : 0812-3456-7890");
         System.out.println("======================================================================\n");
     }
 
-    // Tampilan ringkas di luar Riwayat Pemesanan (sesuai gambar + hari & tanggal)
     public void tampilkanRingkasanRiwayat() {
-        System.out.println(idPesanan + " | " + namaPenyewa + " (ID: " + noIdentitas + ") | " + 
-                           hariCheckIn + ", " + tanggalCheckIn + " (" + lamaMalam + " mlm, " + jumlahOrang + " org) | Total: Rp " + (int)totalBayar);
+        System.out.println(idPesanan + " | " + namaPenyewa + " (" + noHpPenyewa + ") | " +
+                           tglCheckIn.format(FORMAT_TGL) + " s.d. " + tglCheckOut.format(FORMAT_TGL) +
+                           " (" + lamaMalam + " mlm) | Total: Rp " + (int) totalBayar);
     }
 }
